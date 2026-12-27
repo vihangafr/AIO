@@ -1,0 +1,13 @@
+services:
+  aio-downloader:
+    build: .
+    container_name: aio-downloader
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./downloads:/data/downloads
+      - ./data:/data/state
+    environment:
+      - AIO_MAX_CONCURRENT=3
+      - AIO_ALLOW_PRIVATE_IPS=false
+    restart: unless-stopped
