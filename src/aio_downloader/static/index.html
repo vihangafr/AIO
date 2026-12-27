@@ -1,430 +1,294 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AIO Downloader</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --panel: #131a26;
-      --panel-2: #192233;
-      --border: #25324a;
-      --text: #e6ecf5;
-      --muted: #8b9bb4;
-      --accent: #4f8cff;
-      --accent-hover: #3b78f0;
-      --ok: #2ecc71;
-      --warn: #f5a623;
-      --err: #ff5c72;
-      --radius: 12px;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #121c30 0%, var(--bg) 52%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 28px 20px 60px;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #4f8cff, #7c5cff);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-    }
-    h1 { margin: 0; font-size: 22px; font-weight: 700; }
-    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-    .engines {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-    }
-    .badge.ok { color: #b7f2cd; border-color: rgba(46, 204, 113, 0.35); background: rgba(46, 204, 113, 0.08); }
-    .badge.off { color: #ffb3be; border-color: rgba(255, 92, 114, 0.35); }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-    }
-    .url-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    input[type="url"], input[type="text"], select {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-    }
-    input[type="url"]:focus, input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-    }
-    #urlInput { flex: 1 1 360px; }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #222e45; }
-    .btn-danger { background: rgba(255, 92, 114, 0.15); color: #ff8a9b; border: 1px solid rgba(255, 92, 114, 0.3); padding: 6px 12px; font-size: 12px; }
-    .btn-sm { padding: 6px 12px; font-size: 12px; }
-    .options {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-      align-items: center;
-    }
-    .field label {
-      display: block;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .field select, .field input { width: 100%; padding: 9px 11px; font-size: 13px; }
-    .checks {
-      display: flex;
-      gap: 16px;
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    #probeBox {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      display: none;
-    }
-    #errorBox {
-      margin-top: 12px;
-      color: #ff9ba9;
-      font-size: 13px;
-      display: none;
-    }
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .section-header h2 { margin: 0; font-size: 16px; }
-    .job {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-    .job-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .job-title { font-weight: 600; font-size: 14px; word-break: break-word; }
-    .job-url { color: var(--muted); font-size: 12px; word-break: break-all; margin-top: 2px; }
-    .status {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-    .status.completed { background: rgba(46, 204, 113, 0.16); color: #7ef0aa; }
-    .status.downloading, .status.probing { background: rgba(79, 140, 255, 0.18); color: #8ab4ff; }
-    .status.queued { background: rgba(245, 166, 35, 0.16); color: #ffd17a; }
-    .status.failed, .status.cancelled { background: rgba(255, 92, 114, 0.16); color: #ff9ba9; }
-    .progress-bar {
-      height: 6px;
-      border-radius: 999px;
-      background: #0f1623;
-      margin: 10px 0 8px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #4f8cff, #7c5cff);
-      transition: width 0.2s ease;
-    }
-    .job-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .job-actions { display: flex; gap: 6px; }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 28px 10px;
-      font-size: 14px;
-    }
-  </style>
+  <title>AIO Downloader — Unified Media &amp; File Downloader</title>
+  <meta name="description" content="Download public videos, audio, image galleries, and direct HTTP files from one clean interface powered by yt-dlp, gallery-dl, and resumable streaming." />
+  <meta property="og:title" content="AIO Downloader" />
+  <meta property="og:description" content="Unified media and file downloader with smart engine routing, batch queueing, and SHA-256 verification." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('aio-theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo">AIO</div>
-        <div>
-          <h1>AIO Downloader</h1>
-          <p class="subtitle">Unified media &amp; file downloader powered by yt-dlp, gallery-dl, and resumable HTTP streaming</p>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" id="brandLink">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v12m0 0l-5-5m5 5l5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </span>
+        <span>
+          <div class="brand-name">AIO Downloader</div>
+          <div class="brand-tag" id="versionTag">v1.0.0</div>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <span class="status-dot-wrap" id="connectionStatus" title="API connection status">
+          <span class="status-dot" id="connectionDot"></span>
+          <span id="connectionLabel">Connected</span>
+        </span>
+        <button type="button" class="btn btn-secondary btn-sm" id="enginesBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          Engines
+        </button>
+        <button type="button" class="btn btn-ghost btn-icon" id="themeToggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+          <svg id="themeIconMoon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
       </div>
-      <div class="engines" id="engineBadges"></div>
-    </header>
-
-    <div class="card">
-      <form id="downloadForm">
-        <div class="url-row">
-          <input id="urlInput" type="url" required placeholder="Paste a video, audio, gallery, or direct file URL..." />
-          <button type="button" class="btn-secondary" id="probeBtn">Inspect</button>
-          <button type="submit" class="btn-primary">Download</button>
-        </div>
-
-        <div class="options">
-          <div class="field">
-            <label for="engineSelect">Engine</label>
-            <select id="engineSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="ytdlp">yt-dlp (1,000+ sites)</option>
-              <option value="gallery">gallery-dl (images)</option>
-              <option value="direct">Direct HTTP (files)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="formatSelect">Format</label>
-            <select id="formatSelect">
-              <option value="best">Best available</option>
-              <option value="mp4">Video (MP4)</option>
-              <option value="mp3">Audio (MP3)</option>
-              <option value="m4a">Audio (M4A)</option>
-              <option value="original">Original file</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="qualitySelect">Max Quality</label>
-            <select id="qualitySelect">
-              <option value="">No limit</option>
-              <option value="2160">4K (2160p)</option>
-              <option value="1080">1080p</option>
-              <option value="720">720p</option>
-              <option value="480">480p</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="subfolderInput">Subfolder (optional)</label>
-            <input id="subfolderInput" type="text" placeholder="e.g. music" />
-          </div>
-        </div>
-
-        <div class="checks">
-          <label><input type="checkbox" id="playlistCheck" /> Allow playlists</label>
-          <label><input type="checkbox" id="subtitlesCheck" /> Download subtitles</label>
-        </div>
-
-        <div id="probeBox"></div>
-        <div id="errorBox"></div>
-      </form>
     </div>
+  </header>
 
-    <div class="card">
-      <div class="section-header">
-        <h2>Downloads Queue</h2>
-        <span class="badge" id="jobCount">0 jobs</span>
+  <main class="main">
+    <section class="hero">
+      <h1>Download media and files in one place</h1>
+      <p>Paste a link to any public video, audio track, image gallery, or direct file. AIO automatically picks the best engine and tracks every download in your queue.</p>
+    </section>
+
+    <section class="composer" id="composerCard" aria-label="Add download">
+      <div class="composer-tabs">
+        <div class="segmented" role="tablist" aria-label="Input mode">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" id="tabSingle" data-mode="single">Single URL</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" id="tabBatch" data-mode="batch">Batch Queue</button>
+        </div>
+        <div class="detected-pill" id="detectedEngine">
+          <span>Supports <strong>yt-dlp</strong>, <strong>gallery-dl</strong>, and <strong>Direct HTTP</strong></span>
+        </div>
       </div>
-      <div id="jobList">
-        <div class="empty">No downloads yet. Paste a URL above to get started.</div>
+
+      <form id="singleForm">
+        <div class="url-bar">
+          <div class="input-wrap">
+            <svg class="lead-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <label for="urlInput" class="sr-only">URL to download</label>
+            <input
+              id="urlInput"
+              class="url-input"
+              type="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste a URL (Ctrl+K) or drop a link here..."
+            />
+            <button type="button" class="paste-btn" id="pasteBtn" title="Paste from clipboard">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              </svg>
+              Paste
+            </button>
+          </div>
+          <div class="url-actions">
+            <button type="button" class="btn btn-secondary btn-lg" id="probeBtn">Inspect</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="downloadBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v12m0 0l-4-4m4 4l4-4" />
+                <path d="M5 20h14" />
+              </svg>
+              Download
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <form id="batchForm" class="hidden">
+        <label for="batchInput" class="sr-only">Batch URLs</label>
+        <textarea
+          id="batchInput"
+          class="batch-area"
+          placeholder="Paste one URL per line (lines starting with # are ignored)..."
+          spellcheck="false"
+        ></textarea>
+        <div class="batch-footer">
+          <div class="batch-meta">
+            <span id="batchCount">0 URLs ready</span>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Import .txt
+              <input type="file" id="batchFileInput" accept=".txt,text/plain" class="sr-only" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary" id="batchSubmitBtn">Queue All Downloads</button>
+        </div>
+      </form>
+
+      <div class="options-toggle-row">
+        <div class="quick-selects">
+          <label for="engineSelect" class="sr-only">Engine</label>
+          <select id="engineSelect" class="select-compact" title="Download engine">
+            <option value="auto">Auto-detect engine</option>
+            <option value="ytdlp">yt-dlp (1,000+ sites)</option>
+            <option value="gallery">gallery-dl (images)</option>
+            <option value="direct">Direct HTTP (files)</option>
+          </select>
+
+          <label for="formatSelect" class="sr-only">Format</label>
+          <select id="formatSelect" class="select-compact" title="Output format">
+            <option value="best">Best available</option>
+            <option value="mp4">Video · MP4</option>
+            <option value="mp3">Audio · MP3</option>
+            <option value="m4a">Audio · M4A</option>
+            <option value="original">Original file</option>
+          </select>
+
+          <label for="qualitySelect" class="sr-only">Quality</label>
+          <select id="qualitySelect" class="select-compact" title="Max resolution">
+            <option value="">Any quality</option>
+            <option value="2160">4K (2160p)</option>
+            <option value="1440">1440p</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="toggleAdvancedBtn" aria-expanded="false" aria-controls="advancedDrawer">
+          More options
+          <svg id="advancedChevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="advanced-drawer hidden" id="advancedDrawer">
+        <div class="field">
+          <label for="subfolderInput">Subfolder inside downloads</label>
+          <input id="subfolderInput" class="text-compact" type="text" placeholder="e.g. music/albums" />
+        </div>
+        <div class="field">
+          <label for="sha256Input">Expected SHA-256 (Direct HTTP)</label>
+          <input id="sha256Input" class="text-compact" type="text" maxlength="64" placeholder="Optional 64-char hex checksum" />
+        </div>
+        <div class="check-group">
+          <label class="check-label">
+            <input type="checkbox" id="playlistCheck" />
+            Allow playlists &amp; albums
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="subtitlesCheck" />
+            Download subtitles (English)
+          </label>
+        </div>
+      </div>
+
+      <div class="probe-card hidden" id="probeCard" aria-live="polite"></div>
+      <div class="inline-error hidden" id="errorBanner" role="alert"></div>
+    </section>
+
+    <section class="stats-strip" aria-label="Download summary">
+      <div class="stat-item">
+        <span class="stat-label">Active</span>
+        <span class="stat-value" id="statActive">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Completed</span>
+        <span class="stat-value" id="statCompleted">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Downloaded</span>
+        <span class="stat-value" id="statBytes">0 B</span>
+      </div>
+    </section>
+
+    <section class="queue-section" aria-label="Downloads queue">
+      <div class="queue-toolbar">
+        <div class="filter-pills" role="tablist" aria-label="Filter downloads">
+          <button type="button" class="pill-btn active" data-filter="all" id="filterAll">All <span class="pill-count" id="countAll">0</span></button>
+          <button type="button" class="pill-btn" data-filter="active" id="filterActive">Active <span class="pill-count" id="countActive">0</span></button>
+          <button type="button" class="pill-btn" data-filter="completed" id="filterCompleted">Completed <span class="pill-count" id="countCompleted">0</span></button>
+          <button type="button" class="pill-btn" data-filter="failed" id="filterFailed">Failed <span class="pill-count" id="countFailed">0</span></button>
+        </div>
+
+        <div class="queue-tools-right">
+          <div class="search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <label for="searchInput" class="sr-only">Search downloads</label>
+            <input id="searchInput" class="search-input" type="search" placeholder="Filter queue..." />
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="clearCompletedBtn">Clear completed</button>
+        </div>
+      </div>
+
+      <div class="job-list" id="jobList">
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </div>
+          <h3>Your queue is empty</h3>
+          <p>Paste a URL above or drop a link onto the box to start downloading.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>AIO Downloader · For publicly accessible and user-authorized content only.</span>
+      <div class="footer-links">
+        <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+        <a href="https://github.com/vihangafr/AIO" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Engines Modal -->
+  <div class="modal-backdrop hidden" id="enginesModal" role="dialog" aria-modal="true" aria-labelledby="enginesModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="enginesModalTitle">Registered Engines</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="closeEnginesModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="enginesModalList"></div>
+        <div class="modal-note">
+          AIO Downloader routes URLs automatically based on domain and file extension. It blocks private/loopback IP targets (SSRF protection) and skips DRM-protected media.
+        </div>
       </div>
     </div>
   </div>
 
-  <script>
-    const fmtBytes = (b) => {
-      if (!b || b <= 0) return '—';
-      const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-      let i = 0;
-      let val = b;
-      while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
-      return `${val.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
-    };
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
-      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-    ));
-
-    function showError(msg) {
-      const box = document.getElementById('errorBox');
-      if (!msg) { box.style.display = 'none'; return; }
-      box.textContent = msg;
-      box.style.display = 'block';
-    }
-
-    async function loadEngines() {
-      const res = await fetch('/api/engines');
-      const engines = await res.json();
-      document.getElementById('engineBadges').innerHTML = engines.map(e =>
-        `<span class="badge ${e.available ? 'ok' : 'off'}" title="${escapeHtml(e.description)}">${escapeHtml(e.name)} ${e.available ? '●' : '○'}</span>`
-      ).join('');
-    }
-
-    async function loadJobs() {
-      const res = await fetch('/api/downloads');
-      const jobs = await res.json();
-      document.getElementById('jobCount').textContent = `${jobs.length} job${jobs.length === 1 ? '' : 's'}`;
-      const list = document.getElementById('jobList');
-      if (!jobs.length) {
-        list.innerHTML = '<div class="empty">No downloads yet. Paste a URL above to get started.</div>';
-        return;
-      }
-      list.innerHTML = jobs.map(j => {
-        const pct = Number(j.progress || 0).toFixed(1);
-        const speed = j.speed_bps ? `${fmtBytes(j.speed_bps)}/s` : '';
-        const sizeInfo = j.total_bytes ? `${fmtBytes(j.downloaded_bytes)} / ${fmtBytes(j.total_bytes)}` : fmtBytes(j.downloaded_bytes);
-        const canCancel = ['queued', 'probing', 'downloading'].includes(j.status);
-        const canFetch = j.status === 'completed' && j.filepath;
-        return `
-          <div class="job">
-            <div class="job-top">
-              <div>
-                <div class="job-title">${escapeHtml(j.title || j.filename || j.url)}</div>
-                <div class="job-url">${escapeHtml(j.url)}</div>
-              </div>
-              <span class="status ${escapeHtml(j.status)}">${escapeHtml(j.status)}</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div class="job-meta">
-              <span>${escapeHtml(j.resolved_engine || j.engine)} · ${pct}% · ${sizeInfo}${speed ? ' · ' + speed : ''}${j.error ? ' · ' + escapeHtml(j.error) : ''}</span>
-              <div class="job-actions">
-                ${canFetch ? `<a href="/api/downloads/${encodeURIComponent(j.id)}/file" class="btn-primary btn-sm" style="text-decoration:none;border-radius:8px;padding:6px 12px;">Save File</a>` : ''}
-                ${canCancel ? `<button class="btn-secondary btn-sm" onclick="cancelJob('${escapeHtml(j.id)}')">Cancel</button>` : ''}
-                <button class="btn-danger" onclick="deleteJob('${escapeHtml(j.id)}')">Remove</button>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    async function cancelJob(id) {
-      await fetch(`/api/downloads/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
-      loadJobs();
-    }
-
-    async function deleteJob(id) {
-      await fetch(`/api/downloads/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      loadJobs();
-    }
-
-    document.getElementById('probeBtn').addEventListener('click', async () => {
-      showError('');
-      const url = document.getElementById('urlInput').value.trim();
-      const engine = document.getElementById('engineSelect').value;
-      const box = document.getElementById('probeBox');
-      if (!url) { showError('Enter a URL first.'); return; }
-      box.style.display = 'block';
-      box.textContent = 'Inspecting URL…';
-      try {
-        const res = await fetch(`/api/probe?url=${encodeURIComponent(url)}&engine=${encodeURIComponent(engine)}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Probe failed.');
-        box.innerHTML = `<strong>${escapeHtml(data.title || 'Untitled')}</strong><br>
-          Engine: <code>${escapeHtml(data.engine)}</code> ·
-          ${data.filesize ? `Size: ${fmtBytes(data.filesize)} · ` : ''}
-          ${data.duration ? `Duration: ${Math.round(data.duration)}s · ` : ''}
-          ${data.is_drm ? '<span style="color:#ff8a9b">DRM-protected (cannot download)</span>' : 'Ready to download'}`;
-      } catch (err) {
-        box.style.display = 'none';
-        showError(err.message);
-      }
-    });
-
-    document.getElementById('downloadForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      showError('');
-      const payload = {
-        url: document.getElementById('urlInput').value.trim(),
-        engine: document.getElementById('engineSelect').value,
-        format: document.getElementById('formatSelect').value,
-        quality: document.getElementById('qualitySelect').value || null,
-        subfolder: document.getElementById('subfolderInput').value.trim() || null,
-        playlist: document.getElementById('playlistCheck').checked,
-        subtitles: document.getElementById('subtitlesCheck').checked,
-      };
-      try {
-        const res = await fetch('/api/downloads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Could not queue download.');
-        document.getElementById('urlInput').value = '';
-        document.getElementById('probeBox').style.display = 'none';
-        loadJobs();
-      } catch (err) {
-        showError(err.message);
-      }
-    });
-
-    loadEngines();
-    loadJobs();
-    setInterval(loadJobs, 1500);
-  </script>
+  <script src="/static/app.js" defer></script>
 </body>
 </html>

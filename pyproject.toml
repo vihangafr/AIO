@@ -35,7 +35,7 @@ aio = "aio_downloader.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-aio_downloader = ["static/*.html"]
+aio_downloader = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

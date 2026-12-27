@@ -77,3 +77,40 @@ def test_api_queue_and_probe(tmp_path: Path) -> None:
 
         deleted = client.delete(f"/api/downloads/{job_id}")
         assert deleted.status_code == 200
+
+
+def test_static_assets_and_batch_retry_clear(tmp_path: Path) -> None:
+    manager = DownloadManager(
+        router=EngineRouter([FakeDirectEngine()]),
+        download_dir=tmp_path / "dl",
+        history_file=tmp_path / "jobs.json",
+    )
+    with TestClient(create_app(manager)) as client:
+        assert client.get("/favicon.svg").status_code == 200
+        assert client.get("/static/styles.css").status_code == 200
+        assert client.get("/static/app.js").status_code == 200
+
+        batch = client.post(
+            "/api/downloads/batch",
+            json={
+                "urls": [
+                    "https://example.com/a.txt",
+                    "http://127.0.0.1/blocked",
+                    "# comment line",
+                ]
+            },
+        )
+        assert batch.status_code == 201
+        body = batch.json()
+        assert len(body["queued"]) == 1
+        assert len(body["errors"]) == 1
+
+        job_id = body["queued"][0]["id"]
+        retried = client.post(f"/api/downloads/{job_id}/retry")
+        assert retried.status_code == 201
+        assert retried.json()["id"] != job_id
+
+        cleared = client.delete("/api/downloads")
+        assert cleared.status_code == 200
+        assert cleared.json()["deleted"] >= 1
+
