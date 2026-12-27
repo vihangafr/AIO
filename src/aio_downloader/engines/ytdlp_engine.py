@@ -124,7 +124,7 @@ class YtDlpEngine(BaseEngine):
         output_dir.mkdir(parents=True, exist_ok=True)
         return await asyncio.to_thread(self._download_sync, safe_url, job, output_dir, on_progress)
 
-    def _build_format_selector(self, job: DownloadJob) -> str:
+    def _build_format_selector(self, job: DownloadJob, *, has_ffmpeg: bool = True) -> str:
         max_h = None
         if job.quality:
             digits = "".join(ch for ch in job.quality if ch.isdigit())
@@ -133,6 +133,15 @@ class YtDlpEngine(BaseEngine):
 
         if job.format in {DownloadFormat.AUDIO_MP3, DownloadFormat.AUDIO_M4A}:
             return "bestaudio/best"
+
+        if not has_ffmpeg:
+            if job.format == DownloadFormat.VIDEO_MP4:
+                if max_h:
+                    return f"best[ext=mp4][height<={max_h}]/best[height<={max_h}]/best"
+                return "best[ext=mp4]/best"
+            if max_h:
+                return f"best[height<={max_h}]/best"
+            return "best"
 
         if job.format == DownloadFormat.VIDEO_MP4:
             if max_h:
@@ -179,7 +188,7 @@ class YtDlpEngine(BaseEngine):
             "quiet": True,
             "no_warnings": True,
             "noplaylist": not job.playlist,
-            "format": self._build_format_selector(job),
+            "format": self._build_format_selector(job, has_ffmpeg=has_ffmpeg),
             "outtmpl": str(output_dir / "%(title).150B [%(id)s].%(ext)s"),
             "restrictfilenames": False,
             "windowsfilenames": True,
@@ -210,23 +219,26 @@ class YtDlpEngine(BaseEngine):
         if postprocessors:
             opts["postprocessors"] = postprocessors
 
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-            if not info:
-                raise EngineError("Failed to retrieve media info.")
-            if info.get("drm") or any(f.get("has_drm") for f in (info.get("formats") or [])):
-                raise DRMProtectedError("This media is DRM-protected and will not be downloaded.")
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+                if not info:
+                    raise EngineError("Failed to retrieve media info.")
+                if info.get("drm") or any(f.get("has_drm") for f in (info.get("formats") or [])):
+                    raise DRMProtectedError("This media is DRM-protected and will not be downloaded.")
 
-            if on_progress and info.get("title"):
-                on_progress(ProgressUpdate(title=info.get("title")))
+                if on_progress and info.get("title"):
+                    on_progress(ProgressUpdate(title=info.get("title")))
 
-            info = ydl.extract_info(url, download=True)
-            title = info.get("title") if isinstance(info, dict) else None
+                info = ydl.extract_info(url, download=True)
+                title = info.get("title") if isinstance(info, dict) else None
 
-            if isinstance(info, dict) and info.get("requested_downloads"):
-                req_path = info["requested_downloads"][0].get("filepath")
-                if req_path:
-                    captured_path.append(Path(req_path))
+                if isinstance(info, dict) and info.get("requested_downloads"):
+                    req_path = info["requested_downloads"][0].get("filepath")
+                    if req_path:
+                        captured_path.append(Path(req_path))
+        except yt_dlp.utils.DownloadError as exc:
+            raise EngineError(str(exc)) from exc
 
         if captured_path:
             final_path = captured_path[-1]
